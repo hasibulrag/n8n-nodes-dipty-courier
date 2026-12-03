@@ -18,3 +18,10 @@
 - Requests time out after 30 seconds with a clear "did not respond in time"
   error. Network errors are retried once (GET always; order creation only when
   the request never reached Pathao, so orders are never created twice).
+- Store: Create operation (`POST /stores`) with City → Zone → Area dropdowns.
+  The output notes that Pathao approval takes about 1 hour.
+- Store validation: name and contact name 3–50 characters, address 15–120,
+  contact / secondary / OTP numbers normalised as Bangladeshi mobiles.
+- Token refresh now tries `grant_type=refresh_token` first and falls back to
+  the password grant if the refresh fails. The refresh token is stored in a
+  hidden credential field.

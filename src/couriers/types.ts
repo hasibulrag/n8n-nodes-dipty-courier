@@ -38,6 +38,19 @@ export interface CreateOrderInput {
 	amountToCollect: number;
 }
 
+export interface CreateStoreInput {
+	name: string;
+	contactName: string;
+	/** Any common BD format; adapters normalise it. */
+	contactNumber: string;
+	secondaryContact?: string;
+	otpNumber?: string;
+	address: string;
+	cityId: number;
+	zoneId: number;
+	areaId: number;
+}
+
 export interface PriceInput {
 	storeId: number;
 	deliveryType: DeliveryType;
@@ -71,6 +84,8 @@ export interface CourierAdapter {
 	listZones(cityId: number): Promise<CourierListItem[]>;
 	listAreas(zoneId: number): Promise<CourierListItem[]>;
 	listStores(): Promise<CourierListItem[]>;
+	/** Create a pickup store. The courier may need to approve it before use. */
+	createStore(input: CreateStoreInput): Promise<IDataObject>;
 
 	createOrder(input: CreateOrderInput): Promise<IDataObject>;
 	/** Validates every order first, then sends them in one request. */

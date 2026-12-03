@@ -19,7 +19,7 @@ These rules override anything generic above. Read them before every task.
 ## Scope
 - Phase 1 (built): credential `diptyCourierPathaoApi`, node `Dipty Courier` with
   resources Order (Create, Bulk Create, Get Status, Calculate Price),
-  Location (List Cities / Zones / Areas) and Store (List Stores).
+  Location (List Cities / Zones / Areas) and Store (Create, List).
 - Phase 2 (NOT built yet): `Dipty Courier Trigger` webhook node for Pathao
   status updates. Only placeholder types exist in
   `src/couriers/pathao/webhook.ts`. Do not build it until the user asks.
@@ -55,7 +55,8 @@ These rules override anything generic above. Read them before every task.
   `/aladdin/api/v1/city-list` and `/aladdin/api/v1/orders/{id}/info`;
   the fallback paths were removed. Every endpoint in
   `src/couriers/pathao/endpoints.ts` has been confirmed on sandbox, but not
-  yet on Live.
+  yet on Live. Not yet tested on sandbox: Store Create (`POST /stores`) and
+  the `refresh_token` grant on `/issue-token`.
 - Do NOT guess new endpoints or field names. Find a source first and show
   the user before writing API code.
 

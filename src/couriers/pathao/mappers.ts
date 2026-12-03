@@ -2,7 +2,7 @@ import type { IDataObject } from 'n8n-workflow';
 
 import { requireBdPhone, normalizeBdPhone } from '../../utils/phone';
 import { CourierValidationError } from '../../utils/errors';
-import type { CourierListItem, CreateOrderInput, PriceInput } from '../types';
+import type { CourierListItem, CreateOrderInput, CreateStoreInput, PriceInput } from '../types';
 import { PATHAO_DELIVERY_TYPE, PATHAO_ITEM_TYPE } from './endpoints';
 
 /*
@@ -14,6 +14,9 @@ const LIMITS = {
 	recipientName: { min: 3, max: 100 },
 	recipientAddress: { min: 10, max: 220 },
 	itemWeight: { min: 0.5, max: 10 },
+	storeName: { min: 3, max: 50 },
+	storeContactName: { min: 3, max: 50 },
+	storeAddress: { min: 15, max: 120 },
 } as const;
 
 function isRecord(value: unknown): value is IDataObject {
@@ -23,7 +26,9 @@ function isRecord(value: unknown): value is IDataObject {
 function requirePositiveInteger(value: unknown, label: string): number {
 	const num = Number(value);
 	if (!Number.isInteger(num) || num <= 0) {
-		throw new CourierValidationError(`${label} must be a positive whole number (got "${String(value)}").`);
+		throw new CourierValidationError(
+			`${label} must be a positive whole number (got "${String(value)}").`,
+		);
 	}
 	return num;
 }
@@ -102,6 +107,30 @@ export function toPathaoOrderPayload(input: CreateOrderInput): IDataObject {
 		item_weight: validateWeight(input.itemWeight),
 		item_description: optionalText(input.itemDescription),
 		amount_to_collect: amount,
+	});
+}
+
+export function toPathaoStorePayload(input: CreateStoreInput): IDataObject {
+	return compact({
+		name: requireTextLength(input.name, 'Store Name', LIMITS.storeName.min, LIMITS.storeName.max),
+		contact_name: requireTextLength(
+			input.contactName,
+			'Contact Name',
+			LIMITS.storeContactName.min,
+			LIMITS.storeContactName.max,
+		),
+		contact_number: requireBdPhone(input.contactNumber, 'Contact Number'),
+		secondary_contact: normalizeBdPhone(input.secondaryContact, 'Secondary Contact'),
+		otp_number: normalizeBdPhone(input.otpNumber, 'OTP Number'),
+		address: requireTextLength(
+			input.address,
+			'Store Address',
+			LIMITS.storeAddress.min,
+			LIMITS.storeAddress.max,
+		),
+		city_id: requirePositiveInteger(input.cityId, 'City'),
+		zone_id: requirePositiveInteger(input.zoneId, 'Zone'),
+		area_id: requirePositiveInteger(input.areaId, 'Area'),
 	});
 }
 

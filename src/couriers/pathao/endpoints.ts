@@ -27,6 +27,7 @@ export const PATHAO_PATHS = {
 	cityList: `${API}/city-list`,
 	zoneList: (cityId: number) => `${API}/cities/${cityId}/zone-list`,
 	areaList: (zoneId: number) => `${API}/zones/${zoneId}/area-list`,
+	/** GET lists stores (paginated); POST creates a store (Pathao approves it, ~1 hour). */
 	stores: `${API}/stores`,
 	orders: `${API}/orders`,
 	/** Body: `{ orders: [...] }`. Pathao answers 202 and processes the batch asynchronously. */

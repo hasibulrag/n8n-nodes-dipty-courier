@@ -14,6 +14,7 @@ import type {
 	CourierAdapter,
 	CourierListItem,
 	CreateOrderInput,
+	CreateStoreInput,
 	DeliveryType,
 	ItemType,
 	PriceInput,
@@ -26,18 +27,22 @@ import { getAreas, getCities, getStores, getZones } from './methods/loadOptions'
 
 /*
  * Programmatic style is needed (not declarative) because of: token
- * pre-authentication shared with dependent dropdowns, path fallbacks,
+ * pre-authentication shared with dependent dropdowns,
  * batching for bulk orders, phone normalisation and custom error shaping.
  */
 
 function toNodeError(node: INode, error: unknown, itemIndex?: number): Error {
 	if (error instanceof CourierApiError) {
-		return new NodeApiError(node, (error.responseBody ?? { message: error.message }) as JsonObject, {
-			message: error.message,
-			description: error.description,
-			httpCode: error.httpCode !== undefined ? String(error.httpCode) : undefined,
-			itemIndex,
-		});
+		return new NodeApiError(
+			node,
+			(error.responseBody ?? { message: error.message }) as JsonObject,
+			{
+				message: error.message,
+				description: error.description,
+				httpCode: error.httpCode !== undefined ? String(error.httpCode) : undefined,
+				itemIndex,
+			},
+		);
 	}
 	if (error instanceof CourierValidationError) {
 		return new NodeOperationError(node, error.message, { itemIndex });
@@ -73,6 +78,21 @@ function readCreateInput(context: IExecuteFunctions, i: number): CreateOrderInpu
 	};
 }
 
+function readStoreInput(context: IExecuteFunctions, i: number): CreateStoreInput {
+	const additional = context.getNodeParameter('storeAdditionalFields', i, {}) as IDataObject;
+	return {
+		name: context.getNodeParameter('storeName', i) as string,
+		contactName: context.getNodeParameter('contactName', i) as string,
+		contactNumber: context.getNodeParameter('contactNumber', i) as string,
+		address: context.getNodeParameter('storeAddress', i) as string,
+		cityId: Number(context.getNodeParameter('cityId', i)),
+		zoneId: Number(context.getNodeParameter('zoneId', i)),
+		areaId: Number(context.getNodeParameter('areaId', i)),
+		secondaryContact: additional.secondaryContact as string | undefined,
+		otpNumber: additional.otpNumber as string | undefined,
+	};
+}
+
 function readPriceInput(context: IExecuteFunctions, i: number): PriceInput {
 	return {
 		storeId: Number(context.getNodeParameter('storeId', i)),
@@ -86,7 +106,9 @@ function readPriceInput(context: IExecuteFunctions, i: number): PriceInput {
 
 function limitList(context: IExecuteFunctions, i: number, list: CourierListItem[]): IDataObject[] {
 	const returnAll = context.getNodeParameter('returnAll', i, false) as boolean;
-	const limited = returnAll ? list : list.slice(0, context.getNodeParameter('limit', i, 50) as number);
+	const limited = returnAll
+		? list
+		: list.slice(0, context.getNodeParameter('limit', i, 50) as number);
 	return limited.map((item) => item.raw);
 }
 
@@ -100,9 +122,17 @@ async function runListOperation(
 		case 'listCities':
 			return limitList(context, i, await adapter.listCities());
 		case 'listZones':
-			return limitList(context, i, await adapter.listZones(Number(context.getNodeParameter('cityId', i))));
+			return limitList(
+				context,
+				i,
+				await adapter.listZones(Number(context.getNodeParameter('cityId', i))),
+			);
 		case 'listAreas':
-			return limitList(context, i, await adapter.listAreas(Number(context.getNodeParameter('zoneId', i))));
+			return limitList(
+				context,
+				i,
+				await adapter.listAreas(Number(context.getNodeParameter('zoneId', i))),
+			);
 		case 'listStores':
 			return limitList(context, i, await adapter.listStores());
 		default:
@@ -121,7 +151,10 @@ async function runBulkCreate(
 	const batchSize = Math.max(1, Math.floor(context.getNodeParameter('batchSize', 0, 50) as number));
 
 	for (let start = 0; start < itemCount; start += batchSize) {
-		const indexes = Array.from({ length: Math.min(batchSize, itemCount - start) }, (_, k) => start + k);
+		const indexes = Array.from(
+			{ length: Math.min(batchSize, itemCount - start) },
+			(_, k) => start + k,
+		);
 		const pairedItem = indexes.map((item) => ({ item }));
 		try {
 			const inputs = indexes.map((i) => readCreateInput(context, i));
@@ -217,7 +250,10 @@ export class DiptyCourier implements INodeType {
 
 		// Store and city lists do not depend on the input item, so fetch them once.
 		// Running them per item multiplied the output (e.g. 3 input items x Limit 3 = 9).
-		if (resource === 'store' || (resource === 'location' && operation === 'listCities')) {
+		if (
+			(resource === 'store' && operation === 'listStores') ||
+			(resource === 'location' && operation === 'listCities')
+		) {
 			try {
 				const results = await runListOperation(this, adapter, operation, 0);
 				return [results.map((json) => ({ json, pairedItem: { item: 0 } }))];
@@ -243,6 +279,8 @@ export class DiptyCourier implements INodeType {
 						});
 					}
 					results = [await adapter.getOrderStatus(consignmentId)];
+				} else if (resource === 'store' && operation === 'createStore') {
+					results = [await adapter.createStore(readStoreInput(this, i))];
 				} else if (resource === 'order' && operation === 'calculatePrice') {
 					results = [await adapter.calculatePrice(readPriceInput(this, i))];
 				} else {

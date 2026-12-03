@@ -6,6 +6,7 @@ import type {
 	CourierHttpClient,
 	CourierListItem,
 	CreateOrderInput,
+	CreateStoreInput,
 	PriceInput,
 } from '../types';
 import { PATHAO_PATHS } from './endpoints';
@@ -16,6 +17,7 @@ import {
 	toListItems,
 	toPathaoOrderPayload,
 	toPathaoPricePayload,
+	toPathaoStorePayload,
 } from './mappers';
 
 /** Safety net for store pagination. */
@@ -67,6 +69,19 @@ export class PathaoAdapter implements CourierAdapter {
 			}
 		}
 		return toListItems(records, 'store_id', 'store_name');
+	}
+
+	async createStore(input: CreateStoreInput): Promise<IDataObject> {
+		const payload = toPathaoStorePayload(input);
+		const body = await this.call('create the store', 'POST', PATHAO_PATHS.stores, {
+			body: payload,
+		});
+		const record = typeof body === 'object' && body !== null ? (body as IDataObject) : {};
+		return {
+			...extractObject(body),
+			message: record.message ?? 'Store creation request sent to Pathao.',
+			note: 'Pathao reviews new stores. Approval usually takes about 1 hour; the store cannot be used for orders until then.',
+		};
 	}
 
 	async createOrder(input: CreateOrderInput): Promise<IDataObject> {

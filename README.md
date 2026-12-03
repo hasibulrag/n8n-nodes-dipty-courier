@@ -33,13 +33,14 @@ in the n8n community nodes documentation and install `n8n-nodes-dipty-courier`.
 
 | Resource | Operation | Notes |
 |---|---|---|
-| Order | Create | One order per input item |
+| Order | Create | One order per input item. City, Zone and Area are optional: left empty, they are not sent at all. |
 | Order | Bulk Create | Sends all input items as bulk requests (configurable batch size). Pathao processes bulk orders asynchronously, so consignment IDs are not returned. |
 | Order | Get Status | By consignment ID |
-| Order | Calculate Price | Store, delivery type, item type, weight, city and zone |
+| Order | Calculate Price | Store, delivery type, item type, weight, city and zone (city and zone required) |
 | Location | List Cities | |
 | Location | List Zones | For a city |
 | Location | List Areas | For a zone |
+| Store | Create | Name, contact, address, City → Zone → Area. Pathao approves new stores, usually within about 1 hour. |
 | Store | List | All pickup stores in your merchant account |
 
 Store and city lists are fetched once per run, no matter how many items come in.
@@ -58,9 +59,10 @@ Create a **Dipty Courier Pathao API** credential:
 | Client ID / Client Secret | From the Pathao merchant panel → Developer API |
 | Username (Email) / Password | Your Pathao merchant panel login |
 
-The node requests an access token automatically and stores it encrypted inside the
-credential. When the token expires (Pathao answers 401), n8n issues a new one and
-retries the request. No credentials are stored in this package's code.
+The node requests an access token automatically and stores it, with the refresh token,
+encrypted inside the credential. When the token expires (Pathao answers 401), the node
+first asks for a new token with the refresh token (`grant_type=refresh_token`); if that
+fails it logs in again with the password grant, then retries the request. No credentials are stored in this package's code.
 
 ## Phone numbers
 
@@ -83,6 +85,10 @@ Errors are translated into plain language, for example:
 - `Pathao did not respond in time while trying to list areas, please try again.` — every
   request times out after 30 seconds. Network errors are retried once; creating an order is
   retried only if the request never reached Pathao, so it is never created twice.
+
+Inputs are validated before anything is sent, with the input item number in the error:
+recipient phone (11 digits after normalising), recipient name 3–100 characters, recipient
+address 10–220, item weight 0.5–10 kg, store name and contact name 3–50, store address 15–120.
 
 Turn on **Continue On Fail** to get errors as output items instead of stopping the workflow.
 
