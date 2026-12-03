@@ -23,7 +23,15 @@ import { CourierApiError, CourierValidationError } from '../../src/utils/errors'
 import { locationFields, locationOperations } from './descriptions/LocationDescription';
 import { orderFields, orderOperations } from './descriptions/OrderDescription';
 import { storeFields, storeOperations } from './descriptions/StoreDescription';
-import { getAreas, getCities, getStores, getZones } from './methods/loadOptions';
+import {
+	getAreas,
+	getAreasOptional,
+	getCities,
+	getCitiesOptional,
+	getStores,
+	getZones,
+	getZonesOptional,
+} from './methods/loadOptions';
 
 /*
  * Programmatic style is needed (not declarative) because of: token
@@ -228,7 +236,15 @@ export class DiptyCourier implements INodeType {
 	};
 
 	methods = {
-		loadOptions: { getCities, getZones, getAreas, getStores },
+		loadOptions: {
+			getCities,
+			getCitiesOptional,
+			getZones,
+			getZonesOptional,
+			getAreas,
+			getAreasOptional,
+			getStores,
+		},
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {

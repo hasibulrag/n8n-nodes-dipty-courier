@@ -30,7 +30,7 @@ export function cityField(show: Show, required: boolean): INodeProperties {
 		displayName: 'City Name or ID',
 		name: 'cityId',
 		type: 'options',
-		typeOptions: { loadOptionsMethod: 'getCities' },
+		typeOptions: { loadOptionsMethod: required ? 'getCities' : 'getCitiesOptional' },
 		required,
 		default: '',
 		description:
@@ -44,7 +44,10 @@ export function zoneField(show: Show, required: boolean): INodeProperties {
 		displayName: 'Zone Name or ID',
 		name: 'zoneId',
 		type: 'options',
-		typeOptions: { loadOptionsMethod: 'getZones', loadOptionsDependsOn: ['cityId'] },
+		typeOptions: {
+			loadOptionsMethod: required ? 'getZones' : 'getZonesOptional',
+			loadOptionsDependsOn: ['cityId'],
+		},
 		required,
 		default: '',
 		description:
@@ -59,7 +62,10 @@ export function areaField(show: Show, required: boolean): INodeProperties {
 		displayName: 'Area Name or ID',
 		name: 'areaId',
 		type: 'options',
-		typeOptions: { loadOptionsMethod: 'getAreas', loadOptionsDependsOn: ['zoneId'] },
+		typeOptions: {
+			loadOptionsMethod: required ? 'getAreas' : 'getAreasOptional',
+			loadOptionsDependsOn: ['zoneId'],
+		},
 		required,
 		default: '',
 		description:

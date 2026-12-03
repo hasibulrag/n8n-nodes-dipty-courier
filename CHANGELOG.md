@@ -25,3 +25,6 @@
 - Token refresh now tries `grant_type=refresh_token` first and falls back to
   the password grant if the refresh fails. The refresh token is stored in a
   hidden credential field.
+- Order Create / Bulk Create: optional City, Zone and Area dropdowns start with
+  "Auto-Detect From Address" (empty value), so leaving them empty no longer shows
+  an "unsupported value" warning. Empty values are still left out of the payload.

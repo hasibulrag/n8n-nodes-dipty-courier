@@ -51,3 +51,27 @@ export async function getAreas(this: ILoadOptionsFunctions): Promise<INodeProper
 export async function getStores(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 	return await run(this, async (adapter) => await adapter.listStores());
 }
+
+/*
+ * Variants for optional fields (Order Create / Bulk Create): the first option
+ * has the empty value, so an empty field is valid and is left out of the payload.
+ */
+const AUTO_DETECT: INodePropertyOptions = { name: 'Auto-Detect From Address', value: '' };
+
+export async function getCitiesOptional(
+	this: ILoadOptionsFunctions,
+): Promise<INodePropertyOptions[]> {
+	return [AUTO_DETECT, ...(await getCities.call(this))];
+}
+
+export async function getZonesOptional(
+	this: ILoadOptionsFunctions,
+): Promise<INodePropertyOptions[]> {
+	return [AUTO_DETECT, ...(await getZones.call(this))];
+}
+
+export async function getAreasOptional(
+	this: ILoadOptionsFunctions,
+): Promise<INodePropertyOptions[]> {
+	return [AUTO_DETECT, ...(await getAreas.call(this))];
+}
