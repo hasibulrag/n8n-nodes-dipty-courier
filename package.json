@@ -25,6 +25,7 @@
 		"build": "n8n-node build",
 		"build:watch": "tsc --watch",
 		"dev": "n8n-node dev",
+		"dev:win": "set \"PATH=%CD%\\scripts\\windows;%PATH%\" && n8n-node dev --n8n-url http://localhost:5679",
 		"lint": "n8n-node lint",
 		"lint:fix": "n8n-node lint --fix",
 		"release": "n8n-node release",

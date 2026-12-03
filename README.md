@@ -93,6 +93,11 @@ npm run build
 npm run dev   # starts n8n with this node on http://localhost:5678 (needs Docker or Podman)
 ```
 
+On Windows, use `npm run dev:win` instead (n8n on http://localhost:5679). It works around
+an `@n8n/node-cli` Windows issue where `n8n-node dev` fails with
+`Cannot find module ...\node_modules\npm\bin\npm-cli.js`, via the shim in
+`scripts/windows/npm.cmd`.
+
 Project layout:
 
 ```
