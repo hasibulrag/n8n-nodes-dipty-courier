@@ -213,6 +213,7 @@ export class DiptyCourier implements INodeType {
 				noDataExpression: true,
 				options: Object.entries(COURIERS).map(([value, def]) => ({ name: def.displayName, value })),
 				default: 'pathao',
+				description: 'The courier service to use',
 			},
 			{
 				displayName: 'Resource',

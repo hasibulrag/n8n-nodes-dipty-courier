@@ -40,8 +40,8 @@ export class DiptyCourierPathaoApi implements ICredentialType {
 			name: 'environment',
 			type: 'options',
 			options: [
-				{ name: 'Sandbox', value: 'sandbox', description: PATHAO_BASE_URLS.sandbox },
 				{ name: 'Live', value: 'live', description: PATHAO_BASE_URLS.live },
+				{ name: 'Sandbox', value: 'sandbox', description: PATHAO_BASE_URLS.sandbox },
 			],
 			default: 'sandbox',
 			description: 'Use Sandbox for testing and Live for real orders',
@@ -52,6 +52,7 @@ export class DiptyCourierPathaoApi implements ICredentialType {
 			type: 'string',
 			default: '',
 			required: true,
+			description: 'From the Pathao merchant panel: Developer API → Merchant API Credentials',
 		},
 		{
 			displayName: 'Client Secret',
@@ -60,6 +61,7 @@ export class DiptyCourierPathaoApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			required: true,
+			description: 'From the Pathao merchant panel, next to the Client ID',
 		},
 		{
 			displayName: 'Username (Email)',

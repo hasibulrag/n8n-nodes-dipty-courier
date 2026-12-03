@@ -86,6 +86,7 @@ const createFields: INodeProperties[] = [
 		type: 'options',
 		options: deliveryTypeOptions,
 		default: 'normal',
+		description: 'Normal delivery or faster on-demand delivery',
 		displayOptions: { show: { resource: ['order'], operation: CREATE_OPS } },
 	},
 	{
@@ -94,6 +95,7 @@ const createFields: INodeProperties[] = [
 		type: 'options',
 		options: itemTypeOptions,
 		default: 'parcel',
+		description: 'Whether the shipment is a document or a parcel',
 		displayOptions: { show: { resource: ['order'], operation: CREATE_OPS } },
 	},
 	{
@@ -103,6 +105,7 @@ const createFields: INodeProperties[] = [
 		typeOptions: { minValue: 1, numberPrecision: 0 },
 		required: true,
 		default: 1,
+		description: 'Number of items in the parcel',
 		displayOptions: { show: { resource: ['order'], operation: CREATE_OPS } },
 	},
 	{
@@ -201,6 +204,7 @@ const priceFields: INodeProperties[] = [
 		type: 'options',
 		options: deliveryTypeOptions,
 		default: 'normal',
+		description: 'Normal delivery or faster on-demand delivery',
 		displayOptions: { show: { resource: ['order'], operation: ['calculatePrice'] } },
 	},
 	{
@@ -209,6 +213,7 @@ const priceFields: INodeProperties[] = [
 		type: 'options',
 		options: itemTypeOptions,
 		default: 'parcel',
+		description: 'Whether the shipment is a document or a parcel',
 		displayOptions: { show: { resource: ['order'], operation: ['calculatePrice'] } },
 	},
 	{

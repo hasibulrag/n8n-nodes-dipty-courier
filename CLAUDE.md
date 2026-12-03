@@ -70,3 +70,8 @@ These rules override anything generic above. Read them before every task.
   `src/utils/errors.ts`. Always support `continueOnFail()`.
 - After every change: `npm run lint` then `npm run build`, fix everything.
 - If the package version changes, update `CHANGELOG.md`.
+- `package.json` uses `<OWNER>` as a GitHub owner placeholder until the
+  user provides it; lint fails on it by design (no-template-placeholders).
+- Publishing happens only from `.github/workflows/publish.yml` (GitHub
+  release → npm with provenance). Never run `npm publish` or push locally
+  unless the user asks.
