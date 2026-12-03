@@ -1,2 +1,22 @@
 dist
 node_modules
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# n8n local data, credentials and Docker volumes
+.n8n/
+n8n_data/
+n8n-data/
+*.sqlite
+*.sqlite3
+docker-data/
+
+# Packaging and logs
+*.tgz
+*.log
+npm-debug.log*
