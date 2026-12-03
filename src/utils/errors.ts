@@ -1,5 +1,7 @@
 import type { IDataObject } from 'n8n-workflow';
 
+import { isTimeoutError, REQUEST_TIMEOUT_MS } from './network';
+
 /** Input problem detected before anything is sent to the courier. */
 export class CourierValidationError extends Error {
 	constructor(message: string) {
@@ -180,6 +182,16 @@ export function toCourierApiError(
 	}
 
 	const rawMessage = error instanceof Error ? error.message : String(error);
+	if (isTimeoutError(error)) {
+		return new CourierApiError(
+			`${courierName} did not respond in time while trying to ${action}, please try again.`,
+			{
+				description:
+					`No answer within ${REQUEST_TIMEOUT_MS / 1000} seconds. ${courierName} may be slow right now. ` +
+					'If you were creating orders, check the merchant panel before retrying so they are not created twice.',
+			},
+		);
+	}
 	return new CourierApiError(`Could not reach ${courierName} while trying to ${action}.`, {
 		description: `Check your internet connection and the selected Environment. Details: ${rawMessage}`,
 	});

@@ -80,6 +80,10 @@ Errors are translated into plain language, for example:
   each field error listed (e.g. `recipient_phone: ...`).
 - `Item Weight must be between 0.5 and 10 kg (got "12").` — caught before calling Pathao.
 
+- `Pathao did not respond in time while trying to list areas, please try again.` — every
+  request times out after 30 seconds. Network errors are retried once; creating an order is
+  retried only if the request never reached Pathao, so it is never created twice.
+
 Turn on **Continue On Fail** to get errors as output items instead of stopping the workflow.
 
 ## Compatibility

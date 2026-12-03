@@ -15,3 +15,6 @@
   and order info were removed.
 - Fixed: List Stores and List Cities ran once per input item, so the output
   was multiplied (Limit 3 with 3 input items gave 9 stores). They now run once.
+- Requests time out after 30 seconds with a clear "did not respond in time"
+  error. Network errors are retried once (GET always; order creation only when
+  the request never reached Pathao, so orders are never created twice).

@@ -5,6 +5,7 @@ import type {
 	ILoadOptionsFunctions,
 } from 'n8n-workflow';
 
+import { REQUEST_TIMEOUT_MS, shouldRetry } from '../utils/network';
 import { getPathaoBaseUrl } from './pathao/endpoints';
 import { PathaoAdapter } from './pathao/PathaoAdapter';
 import type { CourierAdapter, CourierHttpClient } from './types';
@@ -55,12 +56,20 @@ export async function getCourierAdapter(
 				qs,
 				body,
 				json: true,
+				timeout: REQUEST_TIMEOUT_MS,
 			};
-			return (await context.helpers.httpRequestWithAuthentication.call(
-				context,
-				definition.credentialType,
-				options,
-			)) as unknown;
+			const send = async () =>
+				(await context.helpers.httpRequestWithAuthentication.call(
+					context,
+					definition.credentialType,
+					options,
+				)) as unknown;
+			// One retry for network errors (see shouldRetry for which ones are safe).
+			// The caller (adapter) turns any final error into a readable CourierApiError.
+			return await send().catch(async (error: unknown) => {
+				if (shouldRetry(method, error)) return await send();
+				return await Promise.reject(error);
+			});
 		},
 	};
 

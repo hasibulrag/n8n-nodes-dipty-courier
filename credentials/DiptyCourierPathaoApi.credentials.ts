@@ -10,6 +10,7 @@ import type {
 } from 'n8n-workflow';
 
 import { getPathaoBaseUrl, PATHAO_BASE_URLS, PATHAO_PATHS } from '../src/couriers/pathao/endpoints';
+import { isTimeoutError, REQUEST_TIMEOUT_MS } from '../src/utils/network';
 
 /**
  * Pathao Courier Merchant API credentials.
@@ -104,8 +105,14 @@ export class DiptyCourierPathaoApi implements ICredentialType {
 					grant_type: 'password',
 				},
 				json: true,
+				timeout: REQUEST_TIMEOUT_MS,
 			})) as IDataObject;
 		} catch (error) {
+			if (isTimeoutError(error)) {
+				throw new Error(
+					`Pathao did not respond in time to the token request (${REQUEST_TIMEOUT_MS / 1000}s), please try again.`,
+				);
+			}
 			const reason = error instanceof Error ? error.message : String(error);
 			throw new Error(
 				'Pathao did not issue an access token. Check Client ID, Client Secret, Username (email), ' +
