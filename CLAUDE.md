@@ -20,9 +20,21 @@ These rules override anything generic above. Read them before every task.
 - Phase 1 (built): credential `diptyCourierPathaoApi`, node `Dipty Courier` with
   resources Order (Create, Bulk Create, Get Status, Calculate Price),
   Location (List Cities / Zones / Areas) and Store (Create, List).
-- Phase 2 (NOT built yet): `Dipty Courier Trigger` webhook node for Pathao
-  status updates. Only placeholder types exist in
-  `src/couriers/pathao/webhook.ts`. Do not build it until the user asks.
+- Phase 2 (built in 0.3.0-beta): `Dipty Courier Trigger` webhook node for
+  Pathao status updates, credential `diptyCourierPathaoWebhookApi`. The Pathao
+  logic lives in `src/couriers/pathao/webhook.ts`.
+  - Facts from the official merchant panel docs (2026-12-04):
+    - The handshake `{"event":"webhook_integration"}` must get a 202 plus the
+      response header `X-Pathao-Merchant-Webhook-Integration-Secret`.
+    - Every request carries `X-PATHAO-Signature`, which is the plain Secret
+      the merchant typed.
+    - Reply within 10 s.
+    - There is no API to register webhooks, so the lifecycle methods are
+      intentionally no-ops.
+  - The per-event payload schema and the exact `event` strings are NOT
+    documented. They stay unverified until the first real Pathao event is
+    captured. Until then, keep the raw-body passthrough and the lenient
+    event matching.
 - Future couriers: Steadfast, RedX.
 
 ## Architecture: adapter pattern
@@ -71,8 +83,8 @@ These rules override anything generic above. Read them before every task.
   `src/utils/errors.ts`. Always support `continueOnFail()`.
 - After every change: `npm run lint` then `npm run build`, fix everything.
 - If the package version changes, update `CHANGELOG.md`.
-- GitHub repo: github.com/hasibulrag/n8n-nodes-dipty-courier (not created
-  or pushed yet). npm author: Hasibul Islam (DiptyAI) <ragagentai@gmail.com>.
+- GitHub repo: github.com/hasibulrag/n8n-nodes-dipty-courier (public,
+  `main` pushed; no npm release yet). npm author: Hasibul Islam (DiptyAI) <ragagentai@gmail.com>.
 - Publishing happens only from `.github/workflows/publish.yml` (GitHub
   release → npm with provenance). Never run `npm publish` or push locally
   unless the user asks.

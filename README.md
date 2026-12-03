@@ -8,6 +8,7 @@ supports **Pathao Courier**. With it you can:
 - calculate the delivery price
 - create and list pickup stores
 - list cities, zones and areas
+- start a workflow when Pathao sends an order or store status update (**Dipty Courier Trigger**)
 
 > **Unofficial. Not affiliated with Pathao.**
 > "Pathao" is a trademark of its owner. This package is an independent integration built on
@@ -23,6 +24,7 @@ workflow automation platform.
 - [Credentials](#credentials)
 - [Operations](#operations)
 - [Behaviour details](#behaviour-details)
+- [Dipty Courier Trigger (Pathao webhooks)](#dipty-courier-trigger-pathao-webhooks)
 - [Limitations](#limitations)
 - [Compatibility](#compatibility)
 - [Development](#development)
@@ -151,11 +153,87 @@ Network errors are retried once:
 Errors are written in plain language. Field errors returned by Pathao are listed one by one.
 Turn on **Continue On Fail** to get errors as output items instead of stopping the workflow.
 
+## Dipty Courier Trigger (Pathao webhooks)
+
+Starts a workflow when Pathao sends a status update (for example Order Created, In Transit,
+Delivered, Return, Payment Invoice, Store Created).
+
+### Setup
+
+Pathao has **no API for registering webhooks**, so you set it up once by hand:
+
+1. Add a **Dipty Courier Trigger** node to a workflow.
+2. Create a **Dipty Courier Pathao Webhook API** credential:
+
+   | Field | Description |
+   |---|---|
+   | Webhook Secret | Any secret you choose. Type the **same** value into the Secret field in the Pathao merchant panel. Pathao sends it in the `X-PATHAO-Signature` header, and the trigger compares it in constant time. |
+   | Integration Response Secret | The value the Pathao merchant panel shows for your account on the Webhook Integration page. The trigger sends it back in the `X-Pathao-Merchant-Webhook-Integration-Secret` response header. |
+
+3. **Activate (publish) the workflow** and copy the node's **Production URL**.
+4. In [merchant.pathao.com](https://merchant.pathao.com) open **Developer API → Webhook
+   Integration**. Paste the Production URL as the **Callback URL**, enter the Secret, tick the
+   events you want and save.
+5. Pathao sends a `webhook_integration` handshake. The trigger answers it with `202` and the
+   integration header, so Pathao accepts the integration.
+
+**The Production URL must be public HTTPS.** Pathao calls it from the internet, so it must be
+reachable, use a valid SSL certificate, need at most 3 redirects and answer within 10 seconds.
+`localhost` or a LAN address will not work. Run n8n on a VPS with a domain and HTTPS, or put a
+tunnel (for example Cloudflare Tunnel or ngrok) in front of it and set n8n's `WEBHOOK_URL` to
+the public address.
+
+### Behaviour
+
+| Request | Response | Workflow starts? |
+|---|---|---|
+| `X-PATHAO-Signature` missing or wrong | `401` | No |
+| Handshake (`{"event":"webhook_integration"}`) | `202` + integration header | Only if **Emit Handshake Event** is on (default off) |
+| Event ticked in **Events** | `202` + integration header | Yes |
+| Event not ticked in **Events** | `202` + integration header | No |
+| Event missing or not in the list | `202` + integration header | Yes, unless **Emit Unknown Events** is off |
+
+Pathao gets its reply before the workflow runs, so a slow workflow never causes a timeout.
+
+**Event matching** ignores case, spaces, underscores, dashes, dots and an `order` prefix, so
+`order.delivered`, `Delivered` and `delivered` all match **Delivered**. **Events** starts with
+every event ticked. Leaving it empty also accepts every event.
+
+### Output
+
+The trigger outputs one item per accepted request. The item holds the **full request body,
+unchanged**, plus these helper fields:
+
+- `event`, `consignment_id`, `merchant_order_id`, `order_status` and `updated_at` are copied to
+  the top level when they are only found inside `data`, `payload` or `order`.
+- `eventName` is the matched event name from the list, or `null`.
+- `receivedAt` is the time n8n received the request (ISO 8601).
+
+Fields already in the body are never overwritten.
+
+### Test it locally
+
+Select **Listen for test event** in the node and copy the **Test URL**. Then simulate a Pathao
+event, using your own Webhook Secret:
+
+```bash
+curl -i -X POST "<TEST URL>" \
+  -H "Content-Type: application/json" \
+  -H "X-PATHAO-Signature: <YOUR WEBHOOK SECRET>" \
+  -d '{"event":"order.delivered","consignment_id":"DT0000TEST","merchant_order_id":"TEST-1","order_status":"Delivered","updated_at":"2026-12-04 12:00:00"}'
+```
+
+The reply should be `HTTP 202` with the `X-Pathao-Merchant-Webhook-Integration-Secret` header,
+and the node should show the item. Send the same request without the signature header to see
+the `401`.
+
 ## Limitations
 
 - **Cancelling an order** is not available in the Pathao Merchant API. Cancel orders in the
   Pathao merchant panel.
-- Webhooks (status updates pushed by Pathao) are not supported yet. A trigger node is planned.
+- Webhooks must be set up by hand in the Pathao merchant panel; Pathao has no API for it.
+- Pathao does not document the webhook payload of each event. The trigger passes the body
+  through unchanged; the helper fields are filled only when they are found.
 
 ## Compatibility
 
@@ -164,6 +242,8 @@ Turn on **Continue On Fail** to get errors as output items instead of stopping t
 - Tested with n8n 3.4.3 (self-hosted, Docker) against the Pathao Sandbox.
 - The refresh-token grant has not been exercised yet (it needs an expired token); the
   password grant fallback has.
+- The trigger has been tested locally with simulated requests only. It has not yet received a
+  real Pathao event.
 
 ## Development
 

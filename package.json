@@ -1,7 +1,7 @@
 {
 	"name": "n8n-nodes-dipty-courier",
-	"version": "0.2.0-beta",
-	"description": "Unofficial n8n community node for Pathao Courier (Bangladesh): create single and bulk orders, track status, calculate delivery price, create and list stores, list cities, zones and areas.",
+	"version": "0.3.0-beta",
+	"description": "Unofficial n8n community node for Pathao Courier (Bangladesh): create single and bulk orders, track status, calculate delivery price, create and list stores, list cities, zones and areas, and receive Pathao status webhooks.",
 	"license": "MIT",
 	"homepage": "https://github.com/hasibulrag/n8n-nodes-dipty-courier#readme",
 	"bugs": {
@@ -14,7 +14,8 @@
 		"courier",
 		"bangladesh",
 		"delivery",
-		"dipty"
+		"dipty",
+		"webhook"
 	],
 	"author": {
 		"name": "Hasibul Islam (DiptyAI)",
@@ -42,10 +43,12 @@
 		"n8nNodesApiVersion": 1,
 		"strict": true,
 		"credentials": [
-			"dist/credentials/DiptyCourierPathaoApi.credentials.js"
+			"dist/credentials/DiptyCourierPathaoApi.credentials.js",
+			"dist/credentials/DiptyCourierPathaoWebhookApi.credentials.js"
 		],
 		"nodes": [
-			"dist/nodes/DiptyCourier/DiptyCourier.node.js"
+			"dist/nodes/DiptyCourier/DiptyCourier.node.js",
+			"dist/nodes/DiptyCourierTrigger/DiptyCourierTrigger.node.js"
 		]
 	},
 	"devDependencies": {

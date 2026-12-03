@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0-beta (unreleased)
+
+- New **Dipty Courier Trigger** node for Pathao webhooks, with a new
+  **Dipty Courier Pathao Webhook API** credential that holds the Webhook Secret
+  and the Integration Response Secret.
+  - Every accepted request gets HTTP 202 and the
+    `X-Pathao-Merchant-Webhook-Integration-Secret` header before the workflow
+    runs. This includes the `webhook_integration` handshake.
+  - `X-PATHAO-Signature` is checked against the Webhook Secret in constant
+    time. A missing or wrong signature gets 401 and does not start the workflow.
+  - Events filter: all 24 merchant panel events, all ticked by default, with
+    lenient matching (`order.delivered` = `Delivered`).
+  - Options: Emit Handshake Event (off) and Emit Unknown Events (on).
+  - Output: the raw body unchanged, plus `eventName`, `receivedAt` and helper
+    fields lifted from nested data.
+  - No auto-registration, because Pathao has no API for it. The README explains
+    the manual setup and why the URL must be public HTTPS.
+
 ## 0.2.0-beta (unreleased)
 
 - Preparation for n8n verification: MIT LICENSE, CONTRIBUTING.md, reviewer-focused
