@@ -215,6 +215,20 @@ export class DiptyCourier implements INodeType {
 			return [await runBulkCreate(this, adapter, items.length)];
 		}
 
+		// Store and city lists do not depend on the input item, so fetch them once.
+		// Running them per item multiplied the output (e.g. 3 input items x Limit 3 = 9).
+		if (resource === 'store' || (resource === 'location' && operation === 'listCities')) {
+			try {
+				const results = await runListOperation(this, adapter, operation, 0);
+				return [results.map((json) => ({ json, pairedItem: { item: 0 } }))];
+			} catch (error) {
+				if (this.continueOnFail()) {
+					return [[{ json: { error: (error as Error).message }, pairedItem: { item: 0 } }]];
+				}
+				throw toNodeError(this.getNode(), error, 0);
+			}
+		}
+
 		const returnData: INodeExecutionData[] = [];
 		for (let i = 0; i < items.length; i++) {
 			try {

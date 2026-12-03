@@ -1,10 +1,6 @@
 import type { IDataObject, IHttpRequestMethods } from 'n8n-workflow';
 
-import {
-	extractHttpErrorDetails,
-	prefixedValidationError,
-	toCourierApiError,
-} from '../../utils/errors';
+import { prefixedValidationError, toCourierApiError } from '../../utils/errors';
 import type {
 	CourierAdapter,
 	CourierHttpClient,
@@ -34,21 +30,14 @@ export class PathaoAdapter implements CourierAdapter {
 	private async call(
 		action: string,
 		method: IHttpRequestMethods,
-		path: string | readonly string[],
+		path: string,
 		options: { qs?: IDataObject; body?: IDataObject } = {},
 	): Promise<unknown> {
-		const paths = typeof path === 'string' ? [path] : path;
-		let lastError: unknown;
-		for (const candidate of paths) {
-			try {
-				return await this.http.request({ method, path: candidate, ...options });
-			} catch (error) {
-				lastError = error;
-				// Only fall through to the alternative path on "not found".
-				if (extractHttpErrorDetails(error).status !== 404) break;
-			}
+		try {
+			return await this.http.request({ method, path, ...options });
+		} catch (error) {
+			throw toCourierApiError(error, this.displayName, action);
 		}
-		throw toCourierApiError(lastError, this.displayName, action);
 	}
 
 	async listCities(): Promise<CourierListItem[]> {

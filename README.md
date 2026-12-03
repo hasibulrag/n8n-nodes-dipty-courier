@@ -9,8 +9,8 @@ order status, calculate delivery price, and list cities, zones, areas and stores
 
 > ⚠️ **Endpoints sourced from community SDKs — verify against official Pathao merchant API docs before Live use.**
 > The official Pathao Merchant API docs require a merchant login. The endpoints and field
-> names used here were cross-checked across several open-source Pathao SDKs. Test on
-> **Sandbox** first.
+> names used here were cross-checked across several open-source Pathao SDKs, and every
+> operation has been tested against the Pathao **Sandbox**. Test on Sandbox first.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/n8n-community-license/) workflow automation platform.
 
@@ -41,6 +41,9 @@ in the n8n community nodes documentation and install `n8n-nodes-dipty-courier`.
 | Location | List Zones | For a city |
 | Location | List Areas | For a zone |
 | Store | List | All pickup stores in your merchant account |
+
+Store and city lists are fetched once per run, no matter how many items come in.
+Zone and area lists run once per input item, because the city or zone can differ per item.
 
 Store, City, Zone and Area fields are **dropdowns loaded live from Pathao**. Zone depends
 on City and Area depends on Zone. You can also pass IDs with an expression.

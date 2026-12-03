@@ -51,10 +51,11 @@ These rules override anything generic above. Read them before every task.
   (merchant.pathao.com → Developer API) require a merchant login.
 - Cross-checked SDKs: `pathao-merchant-sdk` (npm), `routexpress-bd` (npm),
   `enuenan/pathao-courier` and `codeboxr/pathao-courier` (PHP).
-- Known disagreements between SDKs (handled with a fallback path in
-  `src/couriers/pathao/endpoints.ts`; remove once confirmed on sandbox):
-  - City list: `/aladdin/api/v1/city-list` vs `/aladdin/api/v1/countries/1/city-list`
-  - Order info: `/aladdin/api/v1/orders/{id}/info` vs `/aladdin/api/v1/orders/{id}`
+- The SDKs disagreed on two paths. Sandbox testing confirmed
+  `/aladdin/api/v1/city-list` and `/aladdin/api/v1/orders/{id}/info`;
+  the fallback paths were removed. Every endpoint in
+  `src/couriers/pathao/endpoints.ts` has been confirmed on sandbox, but not
+  yet on Live.
 - Do NOT guess new endpoints or field names. Find a source first and show
   the user before writing API code.
 

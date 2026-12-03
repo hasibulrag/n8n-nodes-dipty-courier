@@ -6,9 +6,7 @@
  * Cross-checked: pathao-merchant-sdk (npm), routexpress-bd (npm),
  * enuenan/pathao-courier and codeboxr/pathao-courier (PHP).
  *
- * Where the SDKs disagree, the path is a list: the first entry is tried
- * first and the next one is used only if the previous answered HTTP 404.
- * Remove the fallback once the correct path is confirmed on sandbox.
+ * All paths below were confirmed against the Pathao sandbox.
  */
 
 export const PATHAO_BASE_URLS = {
@@ -26,19 +24,14 @@ const API = '/aladdin/api/v1';
 
 export const PATHAO_PATHS = {
 	issueToken: `${API}/issue-token`,
-	/** SDKs disagree: `/city-list` (pathao-merchant-sdk, routexpress) vs `/countries/1/city-list` (codeboxr, enuenan). */
-	cityList: [`${API}/city-list`, `${API}/countries/1/city-list`],
+	cityList: `${API}/city-list`,
 	zoneList: (cityId: number) => `${API}/cities/${cityId}/zone-list`,
 	areaList: (zoneId: number) => `${API}/zones/${zoneId}/area-list`,
 	stores: `${API}/stores`,
 	orders: `${API}/orders`,
 	/** Body: `{ orders: [...] }`. Pathao answers 202 and processes the batch asynchronously. */
 	bulkOrders: `${API}/orders/bulk`,
-	/** SDKs disagree: `/orders/{id}/info` (pathao-merchant-sdk, routexpress) vs `/orders/{id}` (codeboxr, enuenan). */
-	orderInfo: (consignmentId: string) => [
-		`${API}/orders/${encodeURIComponent(consignmentId)}/info`,
-		`${API}/orders/${encodeURIComponent(consignmentId)}`,
-	],
+	orderInfo: (consignmentId: string) => `${API}/orders/${encodeURIComponent(consignmentId)}/info`,
 	pricePlan: `${API}/merchant/price-plan`,
 } as const;
 

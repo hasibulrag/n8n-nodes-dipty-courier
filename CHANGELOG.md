@@ -11,3 +11,7 @@
 - Bangladeshi phone number normaliser and validator.
 - Human-readable error messages.
 - Adapter pattern ready for more couriers.
+- All Pathao endpoints confirmed on sandbox; the fallback paths for city list
+  and order info were removed.
+- Fixed: List Stores and List Cities ran once per input item, so the output
+  was multiplied (Limit 3 with 3 input items gave 9 stores). They now run once.
