@@ -5,6 +5,8 @@
 - Preparation for n8n verification: MIT LICENSE, CONTRIBUTING.md, reviewer-focused
   README, package metadata (author, bugs, repository), parameter descriptions,
   GitHub Actions publish workflow with npm provenance.
+- Docs: endpoints and limits checked against Pathao's official Merchant API
+  documentation; Store Create and Auto-Detect From Address tested on Sandbox.
 - All Pathao endpoints confirmed on sandbox; the fallback paths for city list
   and order info were removed.
 - Fixed: List Stores and List Cities ran once per input item, so the output

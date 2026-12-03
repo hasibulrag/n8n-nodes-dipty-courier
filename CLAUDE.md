@@ -46,17 +46,18 @@ These rules override anything generic above. Read them before every task.
 - Never log tokens or credential values.
 
 ## Pathao API source of truth
-- **Endpoints sourced from community SDKs — verify against official Pathao
-  merchant API docs before Live use.** The official docs
-  (merchant.pathao.com → Developer API) require a merchant login.
-- Cross-checked SDKs: `pathao-merchant-sdk` (npm), `routexpress-bd` (npm),
+- Endpoints and field limits checked against Pathao's official Merchant API
+  documentation (merchant.pathao.com → Developer API, needs a merchant login),
+  copied by the user on 2026-12-04. The docs list no cancel endpoint.
+- Originally cross-checked SDKs: `pathao-merchant-sdk` (npm), `routexpress-bd` (npm),
   `enuenan/pathao-courier` and `codeboxr/pathao-courier` (PHP).
 - The SDKs disagreed on two paths. Sandbox testing confirmed
   `/aladdin/api/v1/city-list` and `/aladdin/api/v1/orders/{id}/info`;
   the fallback paths were removed. Every endpoint in
   `src/couriers/pathao/endpoints.ts` has been confirmed on sandbox, but not
-  yet on Live. Not yet tested on sandbox: Store Create (`POST /stores`) and
-  the `refresh_token` grant on `/issue-token`.
+  yet on Live. Store Create (`POST /stores`) was tested on sandbox on
+  2026-12-04. Still untested: the `refresh_token` grant on `/issue-token`
+  (needs an expired token).
 - Do NOT guess new endpoints or field names. Find a source first and show
   the user before writing API code.
 
@@ -70,8 +71,8 @@ These rules override anything generic above. Read them before every task.
   `src/utils/errors.ts`. Always support `continueOnFail()`.
 - After every change: `npm run lint` then `npm run build`, fix everything.
 - If the package version changes, update `CHANGELOG.md`.
-- `package.json` uses `<OWNER>` as a GitHub owner placeholder until the
-  user provides it; lint fails on it by design (no-template-placeholders).
+- GitHub repo: github.com/hasibulrag/n8n-nodes-dipty-courier (not created
+  or pushed yet). npm author: Hasibul Islam (DiptyAI) <ragagentai@gmail.com>.
 - Publishing happens only from `.github/workflows/publish.yml` (GitHub
   release → npm with provenance). Never run `npm publish` or push locally
   unless the user asks.

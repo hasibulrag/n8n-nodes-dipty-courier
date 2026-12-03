@@ -1,8 +1,8 @@
 /**
  * Pathao Courier Merchant API endpoints.
  *
- * Endpoints sourced from community SDKs — verify against official Pathao
- * merchant API docs before Live use.
+ * Checked against Pathao's official Merchant API documentation
+ * (December 2026). Tested in Sandbox; Live testing pending.
  * Cross-checked: pathao-merchant-sdk (npm), routexpress-bd (npm),
  * enuenan/pathao-courier and codeboxr/pathao-courier (PHP).
  *

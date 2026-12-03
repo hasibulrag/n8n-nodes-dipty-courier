@@ -3,9 +3,9 @@
 	"version": "0.2.0-beta",
 	"description": "Unofficial n8n community node for Pathao Courier (Bangladesh): create single and bulk orders, track status, calculate delivery price, create and list stores, list cities, zones and areas.",
 	"license": "MIT",
-	"homepage": "https://github.com/<OWNER>/n8n-nodes-dipty-courier#readme",
+	"homepage": "https://github.com/hasibulrag/n8n-nodes-dipty-courier#readme",
 	"bugs": {
-		"url": "https://github.com/<OWNER>/n8n-nodes-dipty-courier/issues"
+		"url": "https://github.com/hasibulrag/n8n-nodes-dipty-courier/issues"
 	},
 	"keywords": [
 		"n8n-community-node-package",
@@ -17,12 +17,12 @@
 		"dipty"
 	],
 	"author": {
-		"name": "Hasibul Islam Joy (DiptyAI)",
+		"name": "Hasibul Islam (DiptyAI)",
 		"email": "ragagentai@gmail.com"
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/<OWNER>/n8n-nodes-dipty-courier.git"
+		"url": "git+https://github.com/hasibulrag/n8n-nodes-dipty-courier.git"
 	},
 	"scripts": {
 		"build": "n8n-node build",

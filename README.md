@@ -13,10 +13,8 @@ supports **Pathao Courier**. With it you can:
 > "Pathao" is a trademark of its owner. This package is an independent integration built on
 > Pathao's public Merchant API.
 
-> ⚠️ **Endpoints sourced from community SDKs — verify against official Pathao merchant API docs before Live use.**
-> The endpoints and field names were cross-checked across several open-source Pathao SDKs.
-> Every operation except Store Create has been tested against the Pathao **Sandbox**.
-> Test on Sandbox before switching to Live.
+> Endpoints and field limits checked against Pathao's official Merchant API documentation
+> (December 2026). Tested in Sandbox; Live environment testing pending.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/sustainable-use-license/)
 workflow automation platform.
@@ -163,7 +161,9 @@ Turn on **Continue On Fail** to get errors as output items instead of stopping t
 
 - Built with the official `@n8n/node-cli` (n8n Nodes API version 1, strict mode).
 - No runtime dependencies.
-- Tested with n8n `<N8N_VERSION>` (the version started by `n8n-node dev`).
+- Tested with n8n 3.4.3 (self-hosted, Docker) against the Pathao Sandbox.
+- The refresh-token grant has not been exercised yet (it needs an expired token); the
+  password grant fallback has.
 
 ## Development
 
@@ -184,6 +184,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the project layout and how to add a c
 ## Version history
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+Source code and issues: [github.com/hasibulrag/n8n-nodes-dipty-courier](https://github.com/hasibulrag/n8n-nodes-dipty-courier).
 
 ## License
 

@@ -7,7 +7,7 @@ import { PATHAO_DELIVERY_TYPE, PATHAO_ITEM_TYPE } from './endpoints';
 
 /*
  * Conversion between courier-agnostic inputs and Pathao payloads.
- * Field names and limits come from the community SDKs listed in endpoints.ts.
+ * Field names and limits match Pathao's official Merchant API documentation.
  */
 
 const LIMITS = {
