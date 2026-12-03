@@ -1,0 +1,56 @@
+{
+	"name": "n8n-nodes-dipty-courier",
+	"version": "0.1.0",
+	"description": "Unofficial n8n community node for Bangladeshi couriers (Pathao): create orders, bulk orders, track status, calculate price, list cities/zones/areas/stores.",
+	"license": "MIT",
+	"homepage": "https://www.npmjs.com/package/n8n-nodes-dipty-courier",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"pathao",
+		"courier",
+		"bangladesh",
+		"delivery",
+		"dipty"
+	],
+	"author": {
+		"name": "Hasibul Islam",
+		"email": "ragagentai@gmail.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/hasibulislamai/n8n-nodes-dipty-courier.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/DiptyCourierPathaoApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/DiptyCourier/DiptyCourier.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "*",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "^21.1.0",
+		"typescript": "5.9.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

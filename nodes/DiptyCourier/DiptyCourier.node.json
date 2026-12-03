@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-dipty-courier.diptyCourier",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Productivity"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://www.npmjs.com/package/n8n-nodes-dipty-courier#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://www.npmjs.com/package/n8n-nodes-dipty-courier"
+			}
+		]
+	}
+}
